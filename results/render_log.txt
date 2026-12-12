@@ -1,0 +1,47 @@
+Saving the cuts to assets/
+  assets/pink_diamond.obj: 576 triangles (read back 576)
+  assets/sapphire.obj: 112 triangles (read back 112)
+  assets/emerald.obj: 144 triangles (read back 144)
+  assets/ruby.obj: 3072 triangles (read back 3072)
+Hero image: four gems, four lighting styles
+  images/hero.png: 1920x1080 in 16.9 s
+Before (Stage 4 solid shading) / after (gem optics)
+  images/before.png: 1280x720 in 5.1 s
+  images/after.png: 1280x720 in 7.7 s
+  images/before_after_pair.png
+Same cut, three materials
+  images/same_cut_three_materials.png: 1600x900 in 4.4 s
+Absorption off / on
+  images/absorption_off.png: 1280x720 in 2.9 s
+  images/absorption_on.png: 1280x720 in 2.8 s
+  images/absorption_pair.png
+Refraction off / on
+  images/refraction_off.png: 1280x720 in 3.8 s
+  images/refraction_on.png: 1280x720 in 2.9 s
+  images/refraction_pair.png
+Portrait: pink_diamond (ring light)
+  images/portrait_pink_diamond.png: 1200x900 in 4.5 s
+Portrait: sapphire (cool backlight)
+  images/portrait_sapphire.png: 1200x900 in 3.6 s
+Portrait: emerald (warm and cool lights)
+  images/portrait_emerald.png: 1200x900 in 4.1 s
+Portrait: ruby (spotlight)
+  images/portrait_ruby.png: 1200x900 in 4.6 s
+Bug / fix
+  images/bug.png: 960x720 in 3.3 s
+  images/bug_fixed.png: 960x720 in 2.9 s
+  images/bug_pair.png
+Cut experiment: light out the top vs. pavilion angle
+  34.00 degrees: 81.3%
+  36.00 degrees: 87.3%
+  38.00 degrees: 90.8%
+  40.00 degrees: 93.7%
+  40.75 degrees: 92.3%
+  42.00 degrees: 88.8%
+  44.00 degrees: 88.1%
+  46.00 degrees: 79.4%
+  48.00 degrees: 70.9%
+  images/cut_experiment_36_40.75_46.png: 1500x600 in 4.2 s
+Speed test (640x360, 1 ray per pixel)
+  Brute force: 26.06 s
+  BVH: 0.37 s
