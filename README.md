@@ -1,5 +1,5 @@
 # Ray Tracing Gemstones
-**CS 116A Final Project, Project A (Gemstones) · Joshua Darlucio**
+**CS 116A Final Project, Project A (Gemstones)**
 
 Build off the Rust ray tracer we have built over the course of the semester, this project is now extended to render cut gemstones with refraction, Fresnel reflection, total internal reflection and Beer-Lambert absorption. There are four stones, each with its own cut, material and lighting: a heart-cut pink diamond, a round brilliant sapphire, an emerald-cut emerald and a ruby cabochon.
 
