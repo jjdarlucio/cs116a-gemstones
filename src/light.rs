@@ -3,7 +3,7 @@ use glam::Vec3;
 // Stores a point light's world-space position and RGB intensity.
 // New for the final project: a light can also be a SPOTLIGHT, which only
 // shines inside a cone (like a flashlight). spot_angle = 0 means a normal
-// point light that shines everywhere, same as Stage 4.
+// point light that shines everywhere 
 pub struct PointLight {
     pub position: Vec3,
     // Per-channel light strength; equal values produce white light.
@@ -15,7 +15,7 @@ pub struct PointLight {
 }
 
 impl PointLight {
-    // A normal point light, like Stage 4.
+    // A normal point light
     pub fn new(position: Vec3, intensity: Vec3) -> Self {
         Self { position, intensity, spot_direction: Vec3::ZERO, spot_angle: 0.0 }
     }
