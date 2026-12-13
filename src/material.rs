@@ -4,13 +4,13 @@ use crate::scene::Scene;
 use crate::ray::Ray;
 
 // Stores the diffuse color, specular color, and highlight exponent.
-// The last three fields are new for gems (Refraction lecture, slide 24).
+// The last three fields are new for gems 
 pub struct Material {
     pub diffuse: Vec3,
     pub specular: Vec3,
     pub shininess: f32,
 
-    // true = light goes through it (a gem). false = solid, like Stage 4.
+    // true = light goes through it (a gem). false = solid 
     pub is_gem: bool,
     // Index of refraction (1.0 = air).
     pub ior: f32,
@@ -19,7 +19,7 @@ pub struct Material {
 }
 
 impl Material {
-    // A solid Phong material, same as Stage 4.
+    // A solid Phong material
     pub fn new(diffuse: Vec3, specular: Vec3, shininess: f32) -> Self {
         Self {
             diffuse,
@@ -31,8 +31,7 @@ impl Material {
         }
     }
 
-    // A clear gem. The diffuse color is only used for the "before" image,
-    // where gems are drawn solid like Stage 4.
+    // A clear gem. The diffuse color is only used for the "before" imaage, and the specular color is always white.
     pub fn gem(color: Vec3, ior: f32, absorption: Vec3) -> Self {
         Self {
             diffuse: color,
@@ -46,7 +45,6 @@ impl Material {
 }
 
 // Adds ambient, diffuse, and Blinn-Phong lighting, skipping blocked lights.
-// (Same as Stage 4.)
 pub fn shade_pixel(
     hit: &Hit,
     material: &Material,
