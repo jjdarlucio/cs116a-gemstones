@@ -1,4 +1,3 @@
-// All the images the project makes. Each pub fn is one mode in main.rs.
 use glam::Vec3;
 use std::fs;
 use std::time::Instant;
@@ -17,7 +16,6 @@ use crate::render::render;
 use crate::scene::Scene;
 use crate::shape::Shape;
 
-// The room, like my vase scene: a plain floor and a plain back wall.
 // Rays that miss everything (only seen in the gems' reflections, going up)
 // get a light gray, like a bright ceiling, so the facets have something to sparkle with.
 fn room() -> Scene {
@@ -38,6 +36,7 @@ fn room() -> Scene {
 
 // Build a gem, tilt it toward the camera, turn it, size it, and put it at (x, z).
 fn place(mut mesh: PolyMesh, x: f32, z: f32, tilt_deg: f32, turn_deg: f32, size: f32) -> Shape {
+    // Size, tilt and spot are all saved in the transform, then finish() applies them
     mesh.transform.scale *= size;
     mesh.transform.rotation = Vec3::new(tilt_deg.to_radians(), turn_deg.to_radians(), 0.0);
     mesh.transform.translation = Vec3::new(x, 0.0, z);
@@ -65,6 +64,7 @@ fn shoot(scene: &Scene, eye: Vec3, target: Vec3, width: u32, height: u32, quick:
 // Put two images side by side with a white line between them.
 fn side_by_side(left: &Film, right: &Film, path: &str) {
     let gap = 8;
+    // Room for two images and a white gap between them
     let mut both = Film::new(left.width() * 2 + gap, left.height());
     for y in 0..left.height() {
         for x in 0..both.width() {
@@ -81,25 +81,28 @@ fn side_by_side(left: &Film, right: &Film, path: &str) {
     println!("  {path}");
 }
 
-// ---------- the line-up ----------
 
 // x position, tilt and turn for each gem in the line-up.
-fn lineup_place(gem: Gem) -> (f32, f32, f32) {
+// (x, z, tilt, turn) for each gem. z moves it forward or back so they
+// aren't all in one straight line. A negative tilt leans the top away from
+// the camera, so you see the pointed bottom (the pavilion) instead.
+fn lineup_place(gem: Gem) -> (f32, f32, f32, f32) {
     match gem {
-        Gem::PinkDiamond => (-2.1, 40.0, 0.0),
-        Gem::Sapphire => (-0.7, 35.0, 0.0),
-        Gem::Emerald => (0.7, 32.0, 20.0),
-        Gem::Ruby => (2.1, 8.0, -15.0),
+        Gem::PinkDiamond => (-2.0, 0.3, 55.0, 0.0), // facing the camera
+        Gem::Sapphire => (-0.7, -0.45, -60.0, 25.0), // showing its pavilion
+        Gem::Emerald => (0.75, 0.35, 18.0, 40.0), // lying low, turned sideways
+        Gem::Ruby => (2.1, 0.1, 8.0, -15.0), // tipped slightly toward the camera
     }
 }
 
 fn lineup() -> Scene {
     let mut scene = room();
+    // Put each gem at its spot in the line-up
     for gem in Gem::all() {
-        let (x, tilt, turn) = lineup_place(gem);
-        scene.shapes.push(place(gem.mesh(), x, 0.0, tilt, turn, 0.5));
+        let (x, z, tilt, turn) = lineup_place(gem);
+        scene.shapes.push(place(gem.mesh(), x, z, tilt, turn, 0.5));
         // Every gem brings its own style of lighting (all spotlights aimed at it).
-        for light in gem.lights(Vec3::new(x, 0.0, 0.0)) {
+        for light in gem.lights(Vec3::new(x, 0.0, z)) {
             scene.lights.push(light);
         }
     }
@@ -120,6 +123,7 @@ pub fn hero(quick: bool) {
 pub fn before_after(quick: bool) {
     println!("Before (Stage 4 solid shading) / after (gem optics)");
     let mut scene = lineup();
+    // Render it once with solid gems (Stage 4) and once with gem optics
     scene.settings.solid_gems = true;
     let before = shoot(&scene, LINEUP_EYE, LINEUP_TARGET, 1280, 720, quick, "images/before.png");
     scene.settings.solid_gems = false;
@@ -127,15 +131,18 @@ pub fn before_after(quick: bool) {
     side_by_side(&before, &after, "images/before_after_pair.png");
 }
 
-// ---------- same cut, three materials (from my proposal) ----------
 
 fn same_cut() -> Scene {
     let mut scene = room();
     let gems = [Gem::Sapphire, Gem::PinkDiamond, Gem::Emerald];
+    // Three gems with the same cut, each in a different position:
+    // tipped to the side, facing the camera, and showing its pavilion.
+    // (tilt, turn) for each one.
+    let poses = [(60.0, 50.0), (75.0, 0.0), (-55.0, -30.0)];
     for i in 0..3 {
         let x = -1.3 + 1.3 * i as f32;
         let mesh = round_brilliant(34.5, 40.75, 0.53, gems[i].material());
-        scene.shapes.push(place(mesh, x, 0.0, 40.0, 0.0, 0.5));
+        scene.shapes.push(place(mesh, x, 0.0, poses[i].0, poses[i].1, 0.5));
     }
     scene.lights.push(PointLight::new(Vec3::new(-2.0, 4.0, 3.0), Vec3::splat(0.7)));
     scene.lights.push(PointLight::new(Vec3::new(2.5, 3.0, 2.0), Vec3::splat(0.35)));
@@ -164,6 +171,7 @@ pub fn absorption(quick: bool) {
 
 fn portrait(gem: Gem) -> Scene {
     let mut scene = room();
+    // The ruby lies almost flat; the other gems tilt toward the camera
     let mut tilt = 38.0;
     if gem == Gem::Ruby {
         tilt = 5.0;
@@ -191,6 +199,7 @@ pub fn portraits(quick: bool) {
 pub fn refraction(quick: bool) {
     println!("Refraction off / on");
     let mut scene = same_cut();
+    // Same scene twice: once without bending, once with
     scene.settings.refraction = false;
     let off = shoot(&scene, SAME_EYE, SAME_TARGET, 1280, 720, quick, "images/refraction_off.png");
     scene.settings.refraction = true;
@@ -203,6 +212,7 @@ pub fn refraction(quick: bool) {
 pub fn bug(quick: bool) {
     println!("Bug / fix");
     let mut scene = portrait(Gem::PinkDiamond);
+    // Render with the bug turned on, then turned off
     scene.settings.bug = true;
     let broken = shoot(&scene, PORTRAIT_EYE, PORTRAIT_TARGET, 960, 720, quick, "images/bug.png");
     scene.settings.bug = false;
@@ -216,6 +226,7 @@ pub fn cut_experiment(quick: bool) {
     println!("Cut experiment: light out the top vs. pavilion angle");
     let mut csv = String::from("pavilion_deg,light_out_top\n");
     let angles = [34.0, 36.0, 38.0, 40.0, 40.75, 42.0, 44.0, 46.0, 48.0];
+    // Measure each pavilion angle and save it to the CSV
     for angle in angles {
         let share = light_return(angle);
         println!("  {angle:5.2} degrees: {:.1}%", share * 100.0);
@@ -226,6 +237,7 @@ pub fn cut_experiment(quick: bool) {
     // Picture: shallow, Tolkowsky and deep diamonds, seen from above.
     let mut scene = room();
     let pavilions = [36.0, 40.75, 46.0];
+    // Three clear diamonds: shallow, Tolkowsky's angle, and deep
     for i in 0..3 {
         let clear_diamond = Material::gem(Vec3::ONE, 2.417, Vec3::ZERO);
         let mesh = round_brilliant(34.5, pavilions[i], 0.53, clear_diamond);
@@ -240,6 +252,7 @@ pub fn cut_experiment(quick: bool) {
 
 fn many_gems(use_bvh: bool) -> Scene {
     let mut scene = room();
+    // 10 gems in two rows, mixing all four cuts
     for i in 0..10 {
         let gem = Gem::all()[i % 4];
         let mut mesh = gem.mesh();
@@ -258,6 +271,7 @@ pub fn benchmark() {
     let camera = Camera::new(Vec3::new(0.0, 2.2, 4.5), Vec3::new(0.0, 0.2, 0.0), Vec3::Y, 35.0, 640.0 / 360.0);
     let mut film = Film::new(640, 360);
     let mut report = String::from("| Setup | Time (s) |\n|---|---|\n");
+    // Time the same scene without and then with the BVH
     for use_bvh in [false, true] {
         let scene = many_gems(use_bvh);
         let start = Instant::now();
@@ -269,13 +283,14 @@ pub fn benchmark() {
     }
     // Count the triangles for the report.
     let mut triangles = 0;
+    // Count all the triangles for the report
     for shape in &many_gems(false).shapes {
         if let Shape::PolyMesh(mesh) = shape {
             triangles += mesh.triangles.len();
         }
     }
     let cores = std::thread::available_parallelism().unwrap().get();
-    report += &format!("\n10 gems ({triangles} triangles), 640x360, 1 ray per pixel, max 8 bounces, {cores} threads.\nComputer: (write yours here)\n");
+    report += &format!("\n10 gems ({triangles} triangles), 640x360, 1 ray per pixel, max 12 bounces, {cores} threads.\nComputer: (write yours here)\n");
     fs::write("results/benchmark.md", report).expect("Could not save the report");
 }
 
@@ -283,6 +298,7 @@ pub fn benchmark() {
 
 pub fn export() {
     println!("Saving the cuts to assets/");
+    // Save each gem's mesh to an .obj file
     for gem in Gem::all() {
         let mut mesh = gem.mesh();
         mesh.finish(false);
