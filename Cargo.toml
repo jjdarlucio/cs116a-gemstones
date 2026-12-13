@@ -1,0 +1,13 @@
+[package]
+name = "renderer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+glam = "0.33.6"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+rayon = "1"
+
+# Gem renders bounce many times, so always build the fast version for images.
+[profile.release]
+debug = false
