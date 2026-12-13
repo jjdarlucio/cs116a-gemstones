@@ -5,7 +5,7 @@ use crate::light::PointLight;
 
 // On/off switches, so we can render the same scene two ways for comparisons.
 pub struct Settings {
-    // Draw gems as solid Phong shapes like Stage 4 (the "before" image).
+    // Draw gems as solid Phong shapes 
     pub solid_gems: bool,
     // Beer-Lambert absorption (color) inside the gems.
     pub absorption: bool,
