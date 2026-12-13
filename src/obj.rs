@@ -1,4 +1,3 @@
-// Save and load .obj mesh files (Meshes lecture). Rebuilt from Stage 3.
 // We save every gem cut so it can be opened in Blender to check it.
 use glam::Vec3;
 use std::fs;
