@@ -5,6 +5,7 @@ Build off the Rust ray tracer we have built over the course of the semester, thi
 
 - **Video:** (https://youtu.be/TJ0UUj4f19s?si=xZm-iKu0DeB_IZhD)
 - **Poster:** `poster/FinalProjectPoster_CS116A.pdf` (source: `poster/FinalProjectPoster_Darlucio (1).pptx`)
+- **Github Repo** https://github.com/jjdarlucio/cs116a-gemstones
 
 ## Build and run
 Having Rust already downloaded. From a clean clone:
