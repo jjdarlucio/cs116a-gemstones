@@ -3,7 +3,7 @@
 
 Build off the Rust ray tracer we have built over the course of the semester, this project is now extended to render cut gemstones with refraction, Fresnel reflection, total internal reflection and Beer-Lambert absorption. There are four stones, each with its own cut, material and lighting: a heart-cut pink diamond, a round brilliant sapphire, an emerald-cut emerald and a ruby cabochon.
 
-- **Video:** LINK NEEDED
+- **Video:** (https://youtu.be/TJ0UUj4f19s?si=xZm-iKu0DeB_IZhD)
 - **Poster:** `poster/FinalProjectPoster_CS116A.pdf` (source: `poster/FinalProjectPoster_Darlucio (2).pptx`)
 
 ## Build and run
