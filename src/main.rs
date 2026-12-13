@@ -1,6 +1,3 @@
-// CS 116A Final Project: Gemstones
-// Joshua Darlucio
-//
 // Run:  cargo run --release -- <mode>
 // Modes: hero, before-after, compare, absorption, refraction, portraits, bug, cuts,
 //        benchmark, export, all
