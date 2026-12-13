@@ -1,4 +1,3 @@
-// Light at a gem's surface (Refraction lecture). All vectors are unit length.
 use glam::Vec3;
 
 // Mirror direction: r = d - 2 (d . n) n
@@ -6,7 +5,7 @@ pub fn reflect(d: Vec3, n: Vec3) -> Vec3 {
     d - 2.0 * d.dot(n) * n
 }
 
-// Snell's law (Refraction lecture, slide 13).
+// Snell's law
 // n faces the side d comes from. eta = n / n_t.
 // Returns None when there is no refracted ray: total internal reflection.
 pub fn refract(d: Vec3, n: Vec3, eta: f32) -> Option<Vec3> {
@@ -18,7 +17,7 @@ pub fn refract(d: Vec3, n: Vec3, eta: f32) -> Option<Vec3> {
     Some(eta * (d + cos_theta * n) - k.sqrt() * n)
 }
 
-// Schlick's approximation: how much light reflects (slide 16).
+// Schlick's approximation: how much light reflects
 // cos_theta is the angle on the AIR side. ior is the gem's index.
 pub fn schlick(cos_theta: f32, ior: f32) -> f32 {
     let r0 = ((ior - 1.0) / (ior + 1.0)).powi(2);
