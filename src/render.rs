@@ -108,7 +108,7 @@ fn gem_color(hit: &Hit, m: &Material, d: Vec3, scene: &Scene, depth: u32) -> Vec
 }
 
 pub fn render(camera: &Camera, film: &mut Film, scene: &Scene, quick: bool) {
-    // 4 rays per pixel, like my Stage 4 anti-aliasing
+    // 4 rays per pixel
     let mut offsets = vec![(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)];
     if quick {
         offsets = vec![(0.5, 0.5)];
