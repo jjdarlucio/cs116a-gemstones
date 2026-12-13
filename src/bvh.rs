@@ -1,4 +1,4 @@
-// Bounding volume hierarchy: boxes inside boxes (Acceleration lectures).
+// Bounding volume hierarchy: boxes inside boxes
 // If a ray misses a box, it skips every triangle inside that box.
 use glam::Vec3;
 
@@ -12,9 +12,11 @@ pub struct Aabb {
 }
 
 impl Aabb {
-    // The slab test (Acceleration I, slide 10).
+    // The slab test 
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> bool {
+        // 1 / direction, so I can multiply instead of divide
         let inv_d = Vec3::ONE / ray.direction();
+        // t where the ray crosses the min and max side of the box on each axis
         let t0 = (self.min - ray.origin()) * inv_d;
         let t1 = (self.max - ray.origin()) * inv_d;
         let enter = t0.min(t1).max_element(); // largest of the 3 entries
@@ -32,6 +34,7 @@ pub enum Node {
 // The box around a list of triangles, made a tiny bit bigger so a flat
 // triangle never gets a box with zero thickness.
 fn bounds_of(vertices: &[Vec3], triangles: &[[usize; 3]]) -> Aabb {
+    // Start with an "empty" box and grow it around every corner point
     let mut min = Vec3::splat(f32::INFINITY);
     let mut max = Vec3::splat(f32::NEG_INFINITY);
     for tri in triangles {
@@ -48,15 +51,17 @@ fn middle_of(vertices: &[Vec3], tri: &[usize; 3]) -> Vec3 {
     (vertices[tri[0]] + vertices[tri[1]] + vertices[tri[2]]) / 3.0
 }
 
-// Build the tree with a median split (Acceleration I, slide 19).
+// Build the tree with a median split 
 // `first` is where this slice starts in the full triangle list.
 pub fn build(vertices: &[Vec3], triangles: &mut [[usize; 3]], first: usize) -> Node {
     let bounds = bounds_of(vertices, triangles);
+    // 4 or fewer triangles: stop splitting and make a leaf
     if triangles.len() <= 4 {
         return Node::Leaf { bounds, first, count: triangles.len() };
     }
     // Pick the longest side of the box.
     let size = bounds.max - bounds.min;
+    // 0 = x, 1 = y, 2 = z
     let mut axis = 0;
     if size.y > size.x && size.y > size.z {
         axis = 1;
@@ -65,10 +70,12 @@ pub fn build(vertices: &[Vec3], triangles: &mut [[usize; 3]], first: usize) -> N
     }
     // Sort along that side, then split the list in half.
     triangles.sort_by(|a, b| {
+        // Compare the middles of two triangles along the chosen axis
         let ma = middle_of(vertices, a)[axis];
         let mb = middle_of(vertices, b)[axis];
         ma.partial_cmp(&mb).unwrap()
     });
+    // First half goes left, second half goes right
     let half = triangles.len() / 2;
     let (left, right) = triangles.split_at_mut(half);
     Node::Inner {
@@ -78,21 +85,23 @@ pub fn build(vertices: &[Vec3], triangles: &mut [[usize; 3]], first: usize) -> N
     }
 }
 
-// The closest triangle hit inside this node: (t, triangle index).
-pub fn hit(node: &Node, mesh: &PolyMesh, ray: &Ray, t_min: f32, t_max: f32) -> Option<(f32, usize)> {
+// The closest triangle hit inside this node: (t, beta, gamma, triangle index).
+pub fn hit(node: &Node, mesh: &PolyMesh, ray: &Ray, t_min: f32, t_max: f32) -> Option<(f32, f32, f32, usize)> {
     match node {
         Node::Leaf { bounds, first, count } => {
+            // Missed the box, so skip every triangle in it
             if !bounds.hit(ray, t_min, t_max) {
                 return None;
             }
             let mut best = None;
             let mut best_t = t_max;
+            // Only test the triangles that belong to this leaf
             for i in *first..*first + *count {
                 let [a, b, c] = mesh.triangles[i];
                 let v = &mesh.vertices;
-                if let Some(t) = hit_triangle(v[a], v[b], v[c], ray, t_min, best_t) {
+                if let Some((t, beta, gamma)) = hit_triangle(v[a], v[b], v[c], ray, t_min, best_t) {
                     best_t = t;
-                    best = Some((t, i));
+                    best = Some((t, beta, gamma, i));
                 }
             }
             best
@@ -103,8 +112,9 @@ pub fn hit(node: &Node, mesh: &PolyMesh, ray: &Ray, t_min: f32, t_max: f32) -> O
             }
             // Check both halves. A hit on the left shrinks the search on the right.
             let left_hit = hit(left, mesh, ray, t_min, t_max);
+            // If the left side hit something, the right side only has to beat that t
             let mut new_max = t_max;
-            if let Some((t, _)) = left_hit {
+            if let Some((t, _, _, _)) = left_hit {
                 new_max = t;
             }
             let right_hit = hit(right, mesh, ray, t_min, new_max);
